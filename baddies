@@ -1,6 +1,5 @@
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
-local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local LocalPlayer = Players.LocalPlayer
 
@@ -11,36 +10,23 @@ local STAFF_MIN_RANK = 2
 -- State
 local _Active, _Visuals, _StaffDetect = false, false, false
 local _Size, _Trans = 15, 0.7
-local _ToggleKey = Enum.KeyCode.K
 
 -- GUI Base
 local ScreenGui = Instance.new("ScreenGui", game:GetService("CoreGui"))
 ScreenGui.ResetOnSpawn = false 
 
--- Bouton d'ouverture (Essentiel pour Mobile)
-local OpenBtn = Instance.new("TextButton", ScreenGui)
-OpenBtn.Size = UDim2.new(0, 50, 0, 30)
-OpenBtn.Position = UDim2.new(0, 10, 0.5, -15)
-OpenBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
-OpenBtn.Text = "MENU"
-OpenBtn.TextColor3 = Color3.new(1, 1, 1)
-OpenBtn.Font = Enum.Font.GothamBold
-OpenBtn.TextSize = 10
-Instance.new("UICorner", OpenBtn).CornerRadius = UDim.new(0, 6)
-Instance.new("UIStroke", OpenBtn).Color = Color3.fromRGB(0, 120, 255)
-
--- Main Frame (Version Réduite)
+-- Main Frame (Apparaît automatiquement)
 local MainFrame = Instance.new("Frame", ScreenGui)
-MainFrame.Size = UDim2.new(0, 220, 0, 420) -- Plus petit
-MainFrame.Position = UDim2.new(0.5, -110, 0.5, -210)
+MainFrame.Size = UDim2.new(0, 220, 0, 400)
+MainFrame.Position = UDim2.new(0.5, -110, 0.5, -200)
 MainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
 MainFrame.BorderSizePixel = 0
-MainFrame.Visible = false
+MainFrame.Visible = true -- Activé par défaut
 Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 10)
 local Stroke = Instance.new("UIStroke", MainFrame)
 Stroke.Color = Color3.fromRGB(60, 60, 70)
 
--- Drag System
+-- Drag System (Mobile & PC)
 local dragging, dragInput, dragStart, startPos
 MainFrame.InputBegan:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
@@ -55,18 +41,16 @@ UserInputService.InputChanged:Connect(function(input)
 end)
 UserInputService.InputEnded:Connect(function(input) if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then dragging = false end end)
 
-OpenBtn.MouseButton1Click:Connect(function() MainFrame.Visible = not MainFrame.Visible end)
-
 -- Title
 local Title = Instance.new("TextLabel", MainFrame)
 Title.Size = UDim2.new(1, 0, 0, 40)
-Title.Text = "BADDIES LITE"
+Title.Text = "BADDIES AUTO-LOAD"
 Title.Font = Enum.Font.GothamBold
 Title.TextColor3 = Color3.new(1, 1, 1)
 Title.TextSize = 14
 Title.BackgroundTransparency = 1
 
--- Boutons Compacts
+-- Boutons
 local function createBtn(name, pos)
     local btn = Instance.new("TextButton", MainFrame)
     btn.Size = UDim2.new(0, 180, 0, 35)
@@ -84,7 +68,7 @@ local HitboxBtn = createBtn("Hitbox: OFF", UDim2.new(0, 20, 0, 50))
 local VisualBtn = createBtn("Visuals: OFF", UDim2.new(0, 20, 0, 95))
 local StaffBtn = createBtn("Staff Detect: OFF", UDim2.new(0, 20, 0, 140))
 
--- Sliders Compacts
+-- Sliders
 local function createSlider(name, pos, min, max, default)
     local container = Instance.new("Frame", MainFrame)
     container.Size = UDim2.new(0, 180, 0, 50)
@@ -169,11 +153,6 @@ end)
 -- Staff Check
 Players.PlayerAdded:Connect(function(p)
     if _StaffDetect and p:GetRankInGroup(GROUP_ID) >= STAFF_MIN_RANK then 
-        LocalPlayer:Kick("🛡️ STAFF !") 
+        LocalPlayer:Kick("🛡️ STAFF DÉTECTÉ") 
     end
-end)
-
--- PC Toggle Key
-UserInputService.InputBegan:Connect(function(i, g)
-    if not g and i.KeyCode == _ToggleKey then MainFrame.Visible = not MainFrame.Visible end
 end)
